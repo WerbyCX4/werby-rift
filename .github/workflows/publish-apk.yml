@@ -1,0 +1,28 @@
+name: Publish APK
+on:
+  push:
+    branches: [main]
+    paths:
+      - "WerbyRift.apk.b64"
+      - ".github/workflows/publish-apk.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode APK
+        run: base64 -d WerbyRift.apk.b64 > WerbyRift.apk
+      - name: Commit binary APK
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add WerbyRift.apk
+          if git diff --cached --quiet; then
+            echo "APK unchanged"
+          else
+            git commit -m "Publish WerbyRift.apk"
+            git push
+          fi
