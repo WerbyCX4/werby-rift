@@ -26,3 +26,18 @@ jobs:
             git commit -m "Publish WerbyRift.apk"
             git push
           fi
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER=$(python3 -c "import json; print(json.load(open('latest.json'))['version'])")
+          TAG="v${VER}"
+          NOTES=$(python3 -c "import json; print(json.load(open('latest.json'))['changelog'])")
+          ASSET="WerbyRift_v${VER}.apk"
+          cp WerbyRift.apk "${ASSET}"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${ASSET}" --clobber
+            gh release edit "${TAG}" --title "${TAG}" --notes "${NOTES}"
+          else
+            gh release create "${TAG}" "${ASSET}" --title "${TAG}" --notes "${NOTES}" --target main
+          fi
